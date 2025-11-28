@@ -1,6 +1,48 @@
-# MCP TypeScript Template
+# 🚀 MCP Cloudflare Workers Template
 
-Template profissional para desenvolvimento de servidores MCP (Model Context Protocol) com TypeScript, Inspector e suporte para Cloudflare Workers.
+Template profissional para desenvolvimento de servidores **MCP (Model Context Protocol)** otimizado para **Cloudflare Workers** com TypeScript.
+
+## ⚡ Por que Cloudflare Workers?
+
+- ✅ **Deploy global em segundos** - CDN em 300+ cidades
+- ✅ **Serverless** - Zero configuração de infraestrutura
+- ✅ **Escalabilidade automática** - Lida com milhões de requisições
+- ✅ **Custo baixo** - 100.000 requisições/dia grátis
+- ✅ **Latência ultra-baixa** - Edge computing
+- ✅ **Desenvolvimento rápido** - Hot reload local com Inspector
+
+## 🎯 Desenvolvimento Prático em 2 Modos
+
+### 1. Desenvolvimento Local com Inspector (Debug Completo)
+
+```bash
+npm run dev
+```
+
+**O que acontece:**
+1. ✅ Compila TypeScript automaticamente
+2. ✅ Inicia servidor MCP via stdio
+3. ✅ Abre Inspector no navegador
+4. ✅ Conecta automaticamente
+
+**Ideal para:**
+- Testar ferramentas em tempo real
+- Ver mensagens JSON cliente/servidor
+- Debug de schemas e validações
+- Desenvolvimento rápido de features
+
+### 2. Deploy para Cloudflare Workers (Produção)
+
+```bash
+npm run cf:dev     # Testa localmente como Workers
+npm run cf:deploy  # Deploy global em segundos
+```
+
+**Ideal para:**
+- Testar em ambiente real
+- APIs HTTP públicas
+- Integrações web
+- Produção escalável
 
 ## 🚀 Início Rápido
 
@@ -10,47 +52,40 @@ Template profissional para desenvolvimento de servidores MCP (Model Context Prot
 npm install
 ```
 
-### Desenvolvimento com Inspector
+### Desenvolvimento
 
 ```bash
 npm run dev
 ```
 
-Este comando:
-1. ✅ Compila o TypeScript automaticamente
-2. ✅ Inicia o servidor MCP
-3. ✅ Abre o Inspector
-4. ✅ Abre o navegador e conecta automaticamente
-
-O Inspector abrirá no navegador, permitindo testar suas ferramentas MCP em tempo real.
+Este comando abre o Inspector automaticamente para desenvolvimento com debug completo.
 
 ## 📁 Estrutura do Projeto
 
 ```
-mcp-typescript-template/
+mcp-cloudflare-workers-template/
 ├── src/
-│   ├── index.ts          # Servidor MCP via stdio (para Inspector)
-│   └── worker.ts         # Versão Cloudflare Workers
-├── dist/                 # Código compilado (gerado)
-## 🔧 Comandos Disponíveis
+│   ├── index.ts          # Servidor MCP via stdio (Inspector)
+│   └── worker.ts         # Versão Cloudflare Workers (HTTP)
+├── dist/                 # Código compilado
+├── llms-full.txt         # Documentação MCP oficial
+├── wrangler.toml         # Config Cloudflare Workers
+├── tsconfig.json         # Config TypeScript
+└── package.json
+```
+
+## 🔧 Comandos
 
 | Comando | Descrição |
 |---------|-----------|
-| `npm run dev` | **Desenvolvimento completo** - Compila, inicia servidor e abre Inspector |
-| `npm run build` | Compila o código TypeScript |
-| `npm run inspector` | Abre o Inspector (mesmo que `npm run dev`) |
-| `npm run cf:dev` | Testa localmente com Cloudflare Workers |
-| `npm run cf:deploy` | Deploy para Cloudflare Workers |
-| Comando | Descrição |
-|---------|-----------|
-| `npm run build` | Compila o código TypeScript |
-| `npm run inspector` | Abre o Inspector para debug local |
-| `npm run cf:dev` | Testa localmente com Cloudflare Workers |
-| `npm run cf:deploy` | Deploy para Cloudflare Workers |
+| `npm run dev` | **Desenvolvimento** - Compila + Inspector (tudo automático) |
+| `npm run build` | Compila TypeScript |
+| `npm run cf:dev` | Testa como Cloudflare Workers localmente |
+| `npm run cf:deploy` | **Deploy global** - Publica na Cloudflare |
 
-## 🛠️ Desenvolvimento
+## 🛠️ Criar Suas Ferramentas MCP
 
-### 1. Adicionar Novas Ferramentas
+### 1. Definir Ferramentas
 
 Edite `src/index.ts` e `src/worker.ts`:
 
@@ -59,14 +94,17 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
     tools: [
       {
-        name: "sua_ferramenta",
-        description: "Descrição da sua ferramenta",
+        name: "buscar_usuario",
+        description: "Busca informações de um usuário",
         inputSchema: {
           type: "object",
           properties: {
-            // Defina os parâmetros aqui
+            id: {
+              type: "string",
+              description: "ID do usuário",
+            },
           },
-          required: ["campo_obrigatorio"],
+          required: ["id"],
         },
       },
     ],
@@ -74,39 +112,35 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 });
 ```
 
-### 2. Implementar Lógica das Ferramentas
+### 2. Implementar Lógica
 
 ```typescript
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
 
   switch (name) {
-    case "sua_ferramenta":
+    case "buscar_usuario":
+      // Sua lógica aqui
+      const usuario = await buscarUsuario((args as any).id);
       return {
         content: [
           {
             type: "text",
-            text: `Resultado: ${(args as any).parametro}`,
+            text: JSON.stringify(usuario),
           },
         ],
       };
   }
 });
 ```
-### 3. Testar com Inspector
+
+### 3. Testar
 
 ```bash
 npm run dev
 ```
 
-O Inspector permite:
-- ✅ Testar ferramentas em tempo real
-- ✅ Ver mensagens JSON entre cliente/servidor
-- ✅ Debug de requisições e respostas
-- ✅ Validar schemas de entrada/saída
-
-**Tudo abre automaticamente!** Compile, servidor e navegador.
-- ✅ Validar schemas de entrada/saída
+O Inspector abre automaticamente. Teste suas ferramentas em tempo real!
 
 ## ☁️ Deploy para Cloudflare Workers
 
@@ -122,29 +156,42 @@ npx wrangler login
 npm run cf:dev
 ```
 
-### 3. Deploy
+Servidor disponível em: `http://localhost:8787`
+
+**Endpoints disponíveis:**
+- `GET /health` - Health check
+- `GET /sse` - Server-Sent Events (streaming)
+- `POST /tools/{nome}` - Chamar ferramentas
+
+### 3. Deploy Global
 
 ```bash
 npm run cf:deploy
 ```
 
-Sua aplicação estará disponível em:
+Pronto! Sua aplicação está rodando globalmente em:
 ```
-https://mcp-typescript-template.<seu-usuario>.workers.dev
+https://mcp-cloudflare-workers-template.seu-usuario.workers.dev
 ```
 
-## 📋 Diferenças: Local vs Cloudflare
+## 🌐 Usando em Produção
 
-| Recurso | Local (index.ts) | Cloudflare (worker.ts) |
-|---------|------------------|------------------------|
-| Inspector | ✅ Funciona | ❌ Não disponível |
-| Transport | stdio | HTTP |
-| Debug | Completo | Via logs |
-| Deploy | - | Global CDN |
+### Via HTTP (Cloudflare Workers)
 
-## 🔌 Integração com Aplicações
+```bash
+# Health check
+curl https://your-worker.workers.dev/health
 
-### Via Stdio (Local)
+# Chamar ferramenta
+curl -X POST https://your-worker.workers.dev/tools/echo \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Hello MCP!"}'
+
+# SSE Streaming
+curl https://your-worker.workers.dev/sse
+```
+
+### Via Stdio (Aplicações Locais)
 
 ```typescript
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -163,19 +210,42 @@ const client = new Client(
 await client.connect(transport);
 ```
 
-### Via HTTP (Cloudflare)
+## 📋 Diferenças: Local vs Cloudflare
 
-```bash
-curl -X POST https://your-worker.workers.dev/tools/echo \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Hello MCP!"}'
-```
+| Recurso | Local (stdio) | Cloudflare Workers (HTTP) |
+|---------|---------------|---------------------------|
+| Inspector | ✅ Sim | ❌ Não (use endpoints HTTP) |
+| Debug | Completo | Via console.log |
+| Deploy | - | Global, segundos |
+| Escalabilidade | - | Automática, milhões req/s |
+| Custo | - | 100k req/dia grátis |
+| Latência | - | Ultra-baixa (edge) |
 
-## 📚 Recursos
+## 📚 Documentação MCP
 
+Este template inclui `llms-full.txt` com a documentação oficial completa do MCP.
+
+**Recursos:**
 - [MCP Documentation](https://modelcontextprotocol.io)
-- [MCP SDK TypeScript](https://github.com/modelcontextprotocol/typescript-sdk)
+- [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
 - [Cloudflare Workers](https://workers.cloudflare.com)
+- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/)
+
+## 🎓 Exemplos de Uso
+
+### Ferramentas Incluídas
+
+1. **echo** - Retorna mensagem enviada
+2. **get_time** - Retorna timestamp atual
+
+### Adicionar Mais Ferramentas
+
+O template é extensível. Adicione:
+- Integração com APIs externas
+- Acesso a banco de dados (D1, KV)
+- Processamento de dados
+- Webhooks
+- E muito mais!
 
 ## 🤝 Contribuindo
 
@@ -186,9 +256,17 @@ curl -X POST https://your-worker.workers.dev/tools/echo \
 5. Abra um Pull Request
 
 ## 📄 Licença
+
+MIT
+
 ---
 
-**Pronto para começar?** Execute `npm run dev` e comece a desenvolver! 🚀
----
+## 🚀 Vantagens do Template
 
-**Pronto para começar?** Execute `npm run inspector` e comece a desenvolver! 🚀
+✅ **Produtividade** - `npm run dev` e comece a desenvolver  
+✅ **Escalável** - Deploy global automático  
+✅ **Econômico** - Serverless, pague apenas pelo uso  
+✅ **Rápido** - Hot reload + Inspector integrado  
+✅ **Moderno** - TypeScript + Cloudflare Workers  
+
+**Pronto para começar?** Execute `npm run dev` e desenvolva seu servidor MCP! 🚀

@@ -1,4 +1,4 @@
-name = "mcp-typescript-template"
+name = "mcp-cloudflare-workers-template"
 main = "src/worker.ts"
 compatibility_date = "2024-11-28"
 

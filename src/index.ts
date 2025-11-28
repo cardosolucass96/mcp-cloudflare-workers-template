@@ -7,7 +7,7 @@ import {
 
 const server = new Server(
   {
-    name: "mcp-typescript-template",
+    name: "mcp-cloudflare-workers-template",
     version: "1.0.0",
   },
   {

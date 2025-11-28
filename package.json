@@ -1,7 +1,7 @@
 {
-  "name": "mcp-typescript-template",
+  "name": "mcp-cloudflare-workers-template",
   "version": "1.0.0",
-  "description": "MCP Server Template with TypeScript, Inspector and Cloudflare Workers support",
+  "description": "MCP Server Template for Cloudflare Workers with TypeScript and Inspector - Deploy globally in seconds",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
@@ -16,7 +16,9 @@
     "model-context-protocol",
     "typescript",
     "template",
-    "cloudflare-workers"
+    "cloudflare-workers",
+    "serverless",
+    "edge"
   ],
   "author": "",
   "license": "MIT",
